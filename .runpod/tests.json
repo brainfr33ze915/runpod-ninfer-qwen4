@@ -1,7 +1,25 @@
 {
-  "tests": [],
+  "tests": [
+    {
+      "name": "qwen4_chat_completion",
+      "input": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {"role": "user", "content": "Reply with OK."}
+        ],
+        "max_tokens": 8,
+        "stream": false
+      },
+      "timeout": 600000
+    }
+  ],
   "config": {
     "gpuTypeId": "NVIDIA GeForce RTX 4090",
-    "gpuCount": 1
+    "gpuCount": 1,
+    "env": [
+      {"key": "MODEL_REPO", "value": "SPK1337/Qwen4-35B-A3B-Uncensored-MTP-DFlash2-Vision-NInfer-v3"},
+      {"key": "MODEL_FILE", "value": "Qwen4-Heretic-UD-IQ3_S-Vision-MTP-DFlash2-Q8_0.ninfer"},
+      {"key": "NGRAM_FILE", "value": "Qwen4-Engram-IQ4_NL.ninfer"}
+    ]
   }
 }
