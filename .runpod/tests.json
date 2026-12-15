@@ -14,7 +14,7 @@
     }
   ],
   "config": {
-    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuTypeId": "NVIDIA A40",
     "gpuCount": 1,
     "env": [
       {"key": "HF_TOKEN", "value": "{{ RUNPOD_SECRET_qwen4_hf_read }}"},

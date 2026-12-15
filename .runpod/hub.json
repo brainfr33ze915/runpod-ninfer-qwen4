@@ -6,7 +6,7 @@
   "config": {
     "runsOn": "GPU",
     "containerDiskInGb": 40,
-    "gpuIds": "ADA_24,ADA_48_PRO",
+    "gpuIds": "AMPERE_48,-NVIDIA RTX A6000",
     "gpuCount": 1,
     "allowedCudaVersions": ["12.8", "12.9"],
     "env": [
