@@ -8,6 +8,7 @@ from huggingface_hub import hf_hub_download
 REPO = os.environ["MODEL_REPO"]
 CACHE = "/runpod-volume/hf_cache"
 URL = "http://127.0.0.1:8080"
+NINFER_SERVER = os.environ.get("NINFER_SERVER", "/opt/ninfer/multi/ninfer-serve")
 
 def start_server():
     os.makedirs(CACHE, exist_ok=True)
@@ -15,7 +16,7 @@ def start_server():
     ngram_f = hf_hub_download(REPO, os.environ["NGRAM_FILE"], cache_dir=CACHE)
 
     subprocess.Popen([
-        "/app/ninfer/build/ninfer-serve",
+        NINFER_SERVER,
         model_f,
         "--ngram-table", ngram_f,
         "--model-id", "qwen4-35b-a3b",
