@@ -1,0 +1,21 @@
+{
+  "title": "Qwen4-35B-A3B Heretic NInfer v3",
+  "description": "Serverless OpenAI endpoint with DFlash2 and MTP",
+  "type": "serverless",
+  "category": "language",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "gpuIds": "ADA_24,ADA_48_PRO",
+    "gpuCount": 1,
+    "allowedCudaVersions": ["12.8", "12.9"],
+    "env": [
+      { "key": "MODEL_REPO", "value": "SPK1337/Qwen4-35B-A3B-Uncensored-MTP-DFlash2-Vision-NInfer-v3" },
+      { "key": "MODEL_FILE", "value": "Qwen4-Heretic-UD-IQ3_S-Vision-MTP-DFlash2-Q8_0.ninfer" },
+      { "key": "NGRAM_FILE", "value": "Qwen4-Engram-IQ4_NL.ninfer" },
+      { "key": "SPEC_MODE", "value": "dflash2" },
+      { "key": "DRAFT_TOKENS", "value": "6" },
+      { "key": "MAX_CONTEXT", "value": "204800" }
+    ]
+  }
+}
