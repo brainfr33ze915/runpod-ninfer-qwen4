@@ -9,12 +9,12 @@ RUN apt-get update && apt-get install -y \
 
 RUN pip3 install --no-cache-dir runpod huggingface_hub httpx
 
-# Сборка форка NInfer RTX 4090 (поддерживает ninfer-v3, DFlash2 и внешнюю таблицу Engram)
+# Сборка форка NInfer RTX 4090 (поддержка ninfer-v3, DFlash2 и таблицы Engram)
 RUN git clone https://github.com /app/ninfer && \
     cd /app/ninfer && \
     cmake -B build -DCMAKE_BUILD_TYPE=Release && \
     cmake --build build -j$(nproc)
 
-COPY handler.py /app/handler.py
+COPY src/handler.py /app/handler.py
 
 CMD ["python3", "-u", "/app/handler.py"]
