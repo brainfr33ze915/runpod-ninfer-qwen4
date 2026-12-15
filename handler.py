@@ -18,9 +18,9 @@ PORT = os.environ.get("NINFER_SERVER_PORT", "18080")
 URL = f"http://127.0.0.1:{PORT}"
 NINFER_SERVER = os.environ.get("NINFER_SERVER", "/opt/ninfer/multi/ninfer-serve")
 
-def model_file(filename):
+def model_file(filename, shared_cache):
     revision = os.environ.get("MODEL_REVISION")
-    if not os.path.ismount(VOLUME):
+    if not shared_cache:
         return hf_hub_download(REPO, filename, revision=revision, cache_dir=CACHE)
 
     key = hashlib.sha256(json.dumps([REPO, revision, filename]).encode()).hexdigest()
@@ -55,8 +55,13 @@ def model_file(filename):
 
 
 def start_server():
-    model_f = model_file(os.environ["MODEL_FILE"])
-    ngram_f = model_file(os.environ["NGRAM_FILE"])
+    shared_cache = os.path.ismount(VOLUME)
+    if shared_cache:
+        print(f"NInfer shared cache enabled: {VOLUME / 'ninfer-models'}", flush=True)
+    else:
+        print(f"NInfer shared cache unavailable: {VOLUME} is not mounted; using {CACHE}", flush=True)
+    model_f = model_file(os.environ["MODEL_FILE"], shared_cache)
+    ngram_f = model_file(os.environ["NGRAM_FILE"], shared_cache)
 
     server = subprocess.Popen([
         NINFER_SERVER,
