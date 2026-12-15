@@ -15,6 +15,6 @@ RUN git clone https://github.com /app/ninfer && \
     cmake -B build -DCMAKE_BUILD_TYPE=Release && \
     cmake --build build -j$(nproc)
 
-COPY src/handler.py /app/handler.py
+COPY handler.py /app/handler.py
 
 CMD ["python3", "-u", "/app/handler.py"]
