@@ -10,6 +10,7 @@
     "gpuCount": 1,
     "allowedCudaVersions": ["12.8", "12.9"],
     "env": [
+      { "key": "HF_TOKEN", "value": "{{ RUNPOD_SECRET_qwen4_hf_read }}" },
       { "key": "MODEL_REPO", "value": "SPK1337/Qwen4-35B-A3B-Uncensored-MTP-DFlash2-Vision-NInfer-v3" },
       { "key": "MODEL_FILE", "value": "Qwen4-Heretic-UD-IQ3_S-Vision-MTP-DFlash2-Q8_0.ninfer" },
       { "key": "NGRAM_FILE", "value": "Qwen4-Engram-IQ4_NL.ninfer" },
