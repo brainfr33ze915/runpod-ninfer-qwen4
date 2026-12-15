@@ -1,20 +1,62 @@
+import hashlib
+import json
 import os
+import shutil
 import subprocess
 import time
+import uuid
+from pathlib import Path
+
 import httpx
 import runpod
 from huggingface_hub import hf_hub_download
 
 REPO = os.environ["MODEL_REPO"]
-CACHE = "/runpod-volume/hf_cache"
+CACHE = os.environ.get("HF_HUB_CACHE", "/tmp/ninfer-hf/hub")
+VOLUME = Path("/runpod-volume")
 PORT = os.environ.get("NINFER_SERVER_PORT", "18080")
 URL = f"http://127.0.0.1:{PORT}"
 NINFER_SERVER = os.environ.get("NINFER_SERVER", "/opt/ninfer/multi/ninfer-serve")
 
+def model_file(filename):
+    revision = os.environ.get("MODEL_REVISION")
+    if not os.path.ismount(VOLUME):
+        return hf_hub_download(REPO, filename, revision=revision, cache_dir=CACHE)
+
+    key = hashlib.sha256(json.dumps([REPO, revision, filename]).encode()).hexdigest()
+    directory = VOLUME / "ninfer-models" / key
+    ready = directory / "ready.json"
+    try:
+        entry = json.loads(ready.read_text())
+        artifact = directory / f"{uuid.UUID(entry['id']).hex}.ninfer"
+        if entry["size"] > 0 and artifact.stat().st_size == entry["size"]:
+            print(f"NInfer shared cache hit: {filename}", flush=True)
+            return str(artifact)
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+
+    print(f"NInfer shared cache miss: {filename}; downloading from Hugging Face", flush=True)
+    source = hf_hub_download(REPO, filename, revision=revision, cache_dir=CACHE)
+    # Each writer gets its own file. Readers ignore it until the completion marker
+    # is published and the expected size is visible on the volume.
+    artifact_id = uuid.uuid4().hex
+    artifact = directory / f"{artifact_id}.ninfer"
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, artifact)
+        size = os.stat(source).st_size
+        if not size or artifact.stat().st_size != size:
+            raise OSError("incomplete shared model copy")
+        ready.write_text(json.dumps({"id": artifact_id, "size": size}))
+        print(f"NInfer shared cache populated: {filename}", flush=True)
+    except OSError as exc:
+        print(f"NInfer shared cache write failed for {filename}: {exc}", flush=True)
+    return source
+
+
 def start_server():
-    os.makedirs(CACHE, exist_ok=True)
-    model_f = hf_hub_download(REPO, os.environ["MODEL_FILE"], cache_dir=CACHE)
-    ngram_f = hf_hub_download(REPO, os.environ["NGRAM_FILE"], cache_dir=CACHE)
+    model_f = model_file(os.environ["MODEL_FILE"])
+    ngram_f = model_file(os.environ["NGRAM_FILE"])
 
     server = subprocess.Popen([
         NINFER_SERVER,

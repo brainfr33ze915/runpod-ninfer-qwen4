@@ -5,6 +5,7 @@ ENV PATH="/opt/venv/bin:${PATH}"
 ENV MODEL_REPO=SPK1337/Qwen4-35B-A3B-Uncensored-MTP-DFlash2-Vision-NInfer-v3 \
     MODEL_FILE=Qwen4-Heretic-UD-IQ3_S-Vision-MTP-DFlash2-Q8_0.ninfer \
     NGRAM_FILE=Qwen4-Engram-IQ4_NL.ninfer
+ENV HF_HOME=/tmp/ninfer-hf
 
 WORKDIR /app
 
